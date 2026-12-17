@@ -51,7 +51,7 @@
 +}
 --- a/src/traffic_server/InkAPI.cc
 +++ b/src/traffic_server/InkAPI.cc
-@@ -10457,3 +10457,15 @@
+@@ -10520,3 +10520,15 @@
    HttpSM *sm = (HttpSM *)txnp;
    return (TSIOBufferReader)sm->get_postbuf_clone_reader();
  }
