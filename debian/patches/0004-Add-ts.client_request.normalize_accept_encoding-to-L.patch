@@ -17,7 +17,7 @@ Subject: [PATCH 4/5] Add ts.client_request.normalize_accept_encoding to Lua
 
 --- a/doc/admin-guide/plugins/lua.en.rst
 +++ b/doc/admin-guide/plugins/lua.en.rst
-@@ -1836,6 +1836,28 @@
+@@ -1862,6 +1862,28 @@
  
  :ref:`TOP <admin-plugins-ts-lua>`
  
@@ -58,7 +58,7 @@ Subject: [PATCH 4/5] Add ts.client_request.normalize_accept_encoding to Lua
    static void remove_100_continue_headers(HttpTransact::State *s, HTTPHdr *outgoing);
 --- a/include/ts/ts.h
 +++ b/include/ts/ts.h
-@@ -3380,3 +3380,14 @@
+@@ -3382,3 +3382,14 @@
   * Get entry count in parent.config.
   */
  int TSHttpParentTableGetEntryCount(TSHttpTxn txnp);
@@ -155,7 +155,7 @@ Subject: [PATCH 4/5] Add ts.client_request.normalize_accept_encoding to Lua
 +}
 --- a/src/api/InkAPI.cc
 +++ b/src/api/InkAPI.cc
-@@ -53,6 +53,7 @@
+@@ -54,6 +54,7 @@
  #include "proxy/PoolableSession.h"
  #include "proxy/http/HttpSM.h"
  #include "proxy/http/HttpConfig.h"
@@ -163,7 +163,7 @@ Subject: [PATCH 4/5] Add ts.client_request.normalize_accept_encoding to Lua
  #include "proxy/http/OverridableConfigDefs.h"
  #include "proxy/PluginHttpConnect.h"
  #include "../iocore/net/P_Net.h"
-@@ -9399,3 +9400,22 @@
+@@ -9540,3 +9541,22 @@
    HttpTransact::State *s  = &(sm->t_state);
    return s->parent_params && s->parent_params->parent_table ? s->parent_params->parent_table->getEntryCount() : 0;
  }

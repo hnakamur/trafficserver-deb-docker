@@ -1,32 +1,21 @@
-From 6db24befcf100f93d0c0362df9f3261b9fce0afa Mon Sep 17 00:00:00 2001
-From: Hiroaki Nakamura <hnakamur@gmail.com>
-Date: Tue, 8 Sep 2026 21:42:47 +0900
-Subject: [PATCH 2/5] Add support for escaping LTSV in access log
-
----
- include/proxy/logging/LogField.h           |  2 +-
- src/proxy/logging/LogAccess.cc             | 75 ++++++++++++++++++++++
- src/proxy/logging/YamlLogConfigDecoders.cc |  2 +
- 3 files changed, 78 insertions(+), 1 deletion(-)
-
 diff --git a/include/proxy/logging/LogField.h b/include/proxy/logging/LogField.h
-index 1fbb3dc21..92e1db207 100644
+index 42c22df373..fa9b30f35a 100644
 --- a/include/proxy/logging/LogField.h
 +++ b/include/proxy/logging/LogField.h
 @@ -38,7 +38,7 @@
  #include "proxy/logging/LogFieldAliasMap.h"
  #include "proxy/Milestones.h"
  
--enum LogEscapeType { LOG_ESCAPE_NONE, LOG_ESCAPE_JSON };
-+enum LogEscapeType { LOG_ESCAPE_NONE, LOG_ESCAPE_JSON, LOG_ESCAPE_LTSV };
+-enum LogEscapeType { LOG_ESCAPE_NONE, LOG_ESCAPE_JSON, LOG_ESCAPE_HEX, LOG_ESCAPE_DEFAULT };
++enum LogEscapeType { LOG_ESCAPE_NONE, LOG_ESCAPE_JSON, LOG_ESCAPE_HEX, LOG_ESCAPE_DEFAULT, LOG_ESCAPE_LTSV };
  
  class LogAccess;
  
 diff --git a/src/proxy/logging/LogAccess.cc b/src/proxy/logging/LogAccess.cc
-index 33d2f2f06..2fa75bc24 100644
+index 0688077f18..86e73053d6 100644
 --- a/src/proxy/logging/LogAccess.cc
 +++ b/src/proxy/logging/LogAccess.cc
-@@ -902,6 +902,79 @@ unmarshal_str_json(char **buf, char *dest, int len, LogSlice *slice)
+@@ -954,6 +954,79 @@ unmarshal_str_hex(char **buf, char *dest, int len, LogSlice *slice)
    return -1;
  }
  
@@ -106,7 +95,7 @@ index 33d2f2f06..2fa75bc24 100644
  } // end anonymous namespace
  
  /*-------------------------------------------------------------------------
-@@ -922,6 +995,8 @@ LogAccess::unmarshal_str(char **buf, char *dest, int len, LogSlice *slice, LogEs
+@@ -974,6 +1047,8 @@ LogAccess::unmarshal_str(char **buf, char *dest, int len, LogSlice *slice, LogEs
  
    if (LOG_ESCAPE_JSON == escape_type) {
      return unmarshal_str_json(buf, dest, len, slice);
@@ -114,17 +103,17 @@ index 33d2f2f06..2fa75bc24 100644
 +    return unmarshal_str_ltsv(buf, dest, len, slice);
    }
  
-   char *val_buf = *buf;
+   if (LOG_ESCAPE_HEX == escape_type) {
 diff --git a/src/proxy/logging/YamlLogConfigDecoders.cc b/src/proxy/logging/YamlLogConfigDecoders.cc
-index cbabf591d..769a10186 100644
+index 63fa2f1953..59bec8153f 100644
 --- a/src/proxy/logging/YamlLogConfigDecoders.cc
 +++ b/src/proxy/logging/YamlLogConfigDecoders.cc
-@@ -77,6 +77,8 @@ convert<std::unique_ptr<LogFormat>>::decode(const Node &node, std::unique_ptr<Lo
-     std::string escape = node["escape"].as<std::string>();
-     if (ts::iequals(escape, "json")) {
-       escape_type = LOG_ESCAPE_JSON;
-+    } else if (ts::iequals(escape, "ltsv")) {
-+      escape_type = LOG_ESCAPE_LTSV;
+@@ -81,6 +81,8 @@ convert<std::unique_ptr<LogFormat>>::decode(const Node &node, std::unique_ptr<Lo
+       escape_type = LOG_ESCAPE_HEX;
      } else if (ts::iequals(escape, "none")) {
        escape_type = LOG_ESCAPE_NONE;
++    } else if (ts::iequals(escape, "ltsv")) {
++      escape_type = LOG_ESCAPE_LTSV;
      } else {
+       throw YAML::ParserException(node.Mark(), "invalid 'escape' argument '" + escape + "' for format name '" + name + "'");
+     }

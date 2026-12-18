@@ -11,7 +11,7 @@ Subject: [PATCH 1/5] Add TSHttpParentTableGetEntryCount
 
 --- a/include/ts/ts.h
 +++ b/include/ts/ts.h
-@@ -3375,3 +3375,8 @@
+@@ -3377,3 +3377,8 @@
     Helper function to unmarshal an address
  */
  std::tuple<int, int> TSLogAddrUnmarshal(char **buf, char *dest, int len);
@@ -59,7 +59,7 @@ Subject: [PATCH 1/5] Add TSHttpParentTableGetEntryCount
 +}
 --- a/src/api/InkAPI.cc
 +++ b/src/api/InkAPI.cc
-@@ -9388,3 +9388,14 @@
+@@ -9529,3 +9529,14 @@
  
    return {-1, -1};
  }
